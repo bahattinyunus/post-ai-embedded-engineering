@@ -12,8 +12,9 @@ karşılaştırmak.
 
 ## Dosyalar
 
-* [c/fir_scalar.c](c/fir_scalar.c): Standart ANSI/C11 skaler Q15 FIR çekirdeği.
+* [c/fir_scalar.h](c/fir_scalar.h) & [c/fir_scalar.c](c/fir_scalar.c): Standart ANSI/C11 skaler Q15 FIR çekirdeği.
 * [cpp/fir_simd.hpp](cpp/fir_simd.hpp): C++20 (`std::span`, `constexpr`) + ARM Cortex-M DSP (`__SMLAD`) / skaler fallback FIR çekirdeği.
+* [tests/test_fir_equivalence.cpp](tests/test_fir_equivalence.cpp): C11 ve C++20 Q15 FIR çıktılarının bit düzeyinde (doygunluk ve 0-tap dahil) eşdeğerliğini doğrulayan host testi.
 * [rust/Cargo.toml](rust/Cargo.toml) & [rust/src/lib.rs](rust/src/lib.rs): `#![no_std]`, sıfır-heap, taşma/doygunluk güvenli Q15 FIR kütüphanesi (host birim testli).
 
 ## Örnek Karşılaştırma Tablosu (Kendi Ölçümünüzü Doldurun)

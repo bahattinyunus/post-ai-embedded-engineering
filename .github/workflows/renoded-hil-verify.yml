@@ -18,23 +18,23 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Enforce zero dynamic memory allocation in MCU C code (Modules 1-5 & Capstone)
-        run: |
-          if grep -rnE '\b(malloc|calloc|realloc|free)\s*\(' \
-            labs/lab-01-zero-cpu-dma-acquisition/src \
-            labs/lab-02-simd-vs-rust-dsp-benchmark/c \
-            labs/lab-03-zephyr-sensor-fusion-kernel/src \
-            labs/capstone-aegis-edge-node/src; then
-            echo "ERROR: Dynamic memory allocation found in MCU firmware code!"
-            exit 1
-          fi
-          echo "OK: Zero dynamic memory allocation verified."
+      - name: Enforce AGENTS.md invariants & Markdown link integrity
+        run: python tools/check_invariants.py
+
+      - name: Run Python curriculum unit test suite
+        run: python -m unittest discover -s tests -v
+
+      - name: Lab 01 — Run DMA power & wakeup duty-cycle simulator
+        run: python labs/lab-01-zero-cpu-dma-acquisition/scripts/simulate_dma_power.py
+
+      - name: Module 3 / Lab 03 — Run RMS/EDF & exact RTA schedulability check
+        run: python tools/rms_edf_analyzer.py
 
       - name: Lab 04 — Run deterministic fault-injection fuzz generator
         run: python labs/lab-04-renode-automated-hil-ci/scripts/generate_fuzz_vectors.py --count 2000 --seed 42
 
-      - name: Lab 05 — Run sub-512KB INT8 SRAM & Flash budget check
-        run: python labs/lab-05-sub-512kb-int8-inference/scripts/quantize_and_budget.py
+      - name: Lab 05 — Run sub-512KB INT8 SRAM, Flash & Horowitz energy budget check
+        run: python labs/lab-05-sub-512kb-int8-inference/scripts/quantize_and_budget.py --verbose
 
       - name: Lab 06 — Run zero-copy latency profiler check
         run: python labs/lab-06-zero-copy-npu-vision-pipeline/scripts/latency_profiler.py --budget-ms 25
@@ -42,9 +42,21 @@ jobs:
       - name: Capstone — Run Aegis-Edge CBF safety shield simulation
         run: python labs/capstone-aegis-edge-node/scripts/simulate_aegis.py
 
-      - name: Compile-check portable C/C++ lab units
+      - name: Compile-check & run portable C11 / C++20 unit tests
         run: |
           gcc -std=c11 -Wall -Wextra -Werror -Wconversion -Wshadow -c labs/lab-01-zero-cpu-dma-acquisition/src/main.c -o /tmp/lab01.o
           gcc -std=c11 -Wall -Wextra -Werror -Wconversion -Wshadow -c labs/lab-02-simd-vs-rust-dsp-benchmark/c/fir_scalar.c -o /tmp/lab02_c.o
-          gcc -std=c11 -Wall -Wextra -Werror -Wconversion -Wshadow -c labs/capstone-aegis-edge-node/src/safety_shield.c -o /tmp/aegis.o -lm
-          echo "OK: All portable C11 units compiled cleanly with -Werror."
+          g++ -std=c++20 -O2 -fno-exceptions -fno-rtti -Wall -Wextra -Werror -Wconversion -Wshadow \
+            labs/lab-02-simd-vs-rust-dsp-benchmark/tests/test_fir_equivalence.cpp /tmp/lab02_c.o -o /tmp/test_fir
+          /tmp/test_fir
+          gcc -std=c11 -Wall -Wextra -Werror -Wconversion -Wshadow -Ilabs/capstone-aegis-edge-node/src \
+            labs/capstone-aegis-edge-node/src/safety_shield.c \
+            labs/capstone-aegis-edge-node/tests/test_safety_shield.c -o /tmp/test_aegis -lm
+          /tmp/test_aegis
+          echo "OK: All portable C11/C++20 units compiled cleanly and passed host tests."
+
+      - name: Lab 02 — Run no_std Rust tests and Clippy
+        working-directory: labs/lab-02-simd-vs-rust-dsp-benchmark/rust
+        run: |
+          cargo test
+          cargo clippy -- -D warnings

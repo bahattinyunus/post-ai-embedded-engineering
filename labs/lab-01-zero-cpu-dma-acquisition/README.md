@@ -8,6 +8,8 @@ CPU çekirdeğini mümkün olduğunca **uyku modunda (`WFI`)** tutarak, yalnızc
 
 ## Mimari
 
+![Zero-CPU DMA Ping-Pong Acquisition](../../assets/images/zero-cpu-dma-architecture.jpg)
+
 ```text
 TIM2 TRGO (10 kHz) ──▶ ADC1 Dönüşüm ──▶ DMA1 Stream0 (Circular)
                                              │
@@ -22,7 +24,8 @@ TIM2 TRGO (10 kHz) ──▶ ADC1 Dönüşüm ──▶ DMA1 Stream0 (Circular)
 
 ## Dosyalar
 
-* [src/main.c](src/main.c): STM32/Cortex-M tarzı, donanım kancaları (hooks) soyutlanmış çift tamponlu DMA iskeleti (sıfır dinamik bellek, 32-byte önbellek hizalı tampon, DWT çevrim ölçümü).
+* [src/main.c](src/main.c): STM32/Cortex-M tarzı, donanım kancaları (hooks) soyutlanmış çift tamponlu DMA iskeleti (sıfır dinamik bellek, 32-byte önbellek hizalı tampon, yarışmasız `WFI` uyku döngüsü ve tamsayı `isqrt64` tabanlı RMS hesabı).
+* [scripts/simulate_dma_power.py](scripts/simulate_dma_power.py): Polling vs. örnek başına IRQ vs. Ping-Pong DMA + WFI uyanma frekansı ve güç tüketimi simülatörü.
 * [CMakeLists.txt](CMakeLists.txt): Host/cross-compile için CMake yapılandırması.
 
 ## Deney Adımları

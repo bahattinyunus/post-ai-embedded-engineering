@@ -4,6 +4,8 @@
 
 ## Amaç
 
+![Naive CPU Copy vs. Zero-Copy DMA-BUF Pipeline](../../assets/images/zero-copy-dmabuf-pipeline.jpg)
+
 Heterojen bir Edge SoC'ta (NVIDIA Jetson, Raspberry Pi 5 + Hailo, RK3588 vb.) kamera görüntüsünü CPU belleğine kopyalamadan **DMA-BUF / NVMM** üzerinden doğrudan donanım ölçekleyiciye ve hızlandırıcıya aktararak **uçtan uca `< 25 ms`** gecikme elde etmek.
 
 ## Dosyalar

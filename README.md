@@ -1,5 +1,11 @@
 # Post-AI Embedded Engineering: Fiziksel Gerçeklik, Determinizm ve Uç Zeka Müfredatı
 
+![Post-AI Embedded Engineering Hero Banner](assets/images/hero-banner.jpg)
+
+[![CI Verification](https://github.com/bahattinyunus/post-ai-embedded-engineering/actions/workflows/renoded-hil-verify.yml/badge.svg)](https://github.com/bahattinyunus/post-ai-embedded-engineering/actions/workflows/renoded-hil-verify.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Heap Policy: Zero-Heap MCU](https://img.shields.io/badge/MCU%20Heap-0%20bytes-emerald.svg)](AGENTS.md)
+
 > *"Yazılımı gerçekten ciddiye alan insanlar kendi donanımlarını yapmalıdır."*
 > — **Alan Kay**, Xerox PARC (1982)
 
@@ -77,7 +83,15 @@ Derin öğrenme modelleri doğası gereği istatistiksel ve olasılıksaldır; b
 post-ai-embedded-engineering/
 ├── README.md                                        # Ana manifesto, ilk prensipler ve müfredat özeti
 ├── AGENTS.md                                        # Kodlama ajanları ve insan katkıcılar için geliştirme protokolü
+├── CONTRIBUTING.md                                  # Katkı ve yerel doğrulama rehberi
 ├── READING_LIST.md                                  # Akademik makaleler, datasheet'ler ve referans kitaplar
+├── assets/
+│   └── images/                                      # Mimari diyagramlar ve teknik görseller
+├── tools/
+│   ├── check_invariants.py                          # Sıfır-heap, HAL izolasyonu, DMA hizalama ve link denetleyici
+│   └── rms_edf_analyzer.py                          # Liu & Layland RMS/EDF ve kesin RTA zamanlama analizörü
+├── tests/
+│   └── test_curriculum_suite.py                     # Tüm Python simülatör ve araçları için otomatik birim testler
 ├── hardware-bom/
 │   ├── tier-1-mcu-kit.md                            # Düşük maliyetli MCU + mantık analizörü + güç profilleyici
 │   └── tier-2-heterogeneous-edge.md                 # NPU/GPU destekli uç bilişim kartları ve sensör füzyonu
@@ -98,8 +112,9 @@ post-ai-embedded-engineering/
 │   ├── lab-06-zero-copy-npu-vision-pipeline/        # GStreamer DMA-BUF sıfır kopyalı görüntü hattı
 │   └── capstone-aegis-edge-node/                    # Bitirme projesi: Deterministik güvenlik kafesli otonom düğüm
 └── .github/
+    ├── PULL_REQUEST_TEMPLATE.md                     # AGENTS.md kanıt tablosu içeren PR şablonu
     └── workflows/
-        └── renoded-hil-verify.yml                   # Otomatik doğrulama, bütçe ve HIL test hattı
+        └── renoded-hil-verify.yml                   # Otomatik doğrulama, C11/C++20/Rust, bütçe ve HIL test hattı
 ```
 
 ---
@@ -171,13 +186,25 @@ post-ai-embedded-engineering/
 * **Tam Okuma Listesi:** [READING_LIST.md](READING_LIST.md)
 * **Ajan & Katkı Protokolü:** [AGENTS.md](AGENTS.md)
 
-Fiziksel kartınız yoksa da hemen başlayabilirsiniz: Lab 04 (Renode HIL), Lab 05 (SRAM bütçe ve kuantizasyon simülatörü) ve Capstone (Aegis-Edge CBF güvenlik kafesi simülatörü) doğrudan Python/emülasyon ortamında çalıştırılabilir.
+Fiziksel kartınız yoksa da hemen başlayabilirsiniz: değişmez (invariant) denetleyicisi, RMS/EDF zamanlama analizörü, DMA güç simülatörü, Lab 04 (fuzz üretici), Lab 05 (SRAM bütçe + Horowitz enerji + SQNR analizi) ve Capstone (Aegis-Edge CBF güvenlik kafesi simülatörü) doğrudan Python ortamında çalıştırılabilir.
 
 ```bash
-# 512 KB SRAM bütçe doğrulayıcısını çalıştırın
-python labs/lab-05-sub-512kb-int8-inference/scripts/quantize_and_budget.py
+# AGENTS.md değişmezlerini ve tüm Markdown bağlantılarını doğrulayın
+python tools/check_invariants.py
 
-# Aegis-Edge güvenlik kafesi simülasyonunu çalıştırın
+# Tüm Python birim testlerini çalıştırın
+python -m unittest discover -s tests -v
+
+# Lab 01: Polling vs. IRQ vs. Ping-Pong DMA + WFI güç simülasyonu
+python labs/lab-01-zero-cpu-dma-acquisition/scripts/simulate_dma_power.py
+
+# Modül 3 / Lab 03: RMS/EDF ve kesin RTA zamanlama analizi
+python tools/rms_edf_analyzer.py
+
+# Lab 05: 512 KB SRAM bütçe, SQNR ve Horowitz 45nm enerji doğrulayıcısı
+python labs/lab-05-sub-512kb-int8-inference/scripts/quantize_and_budget.py --verbose
+
+# Capstone: Aegis-Edge güvenlik kafesi simülasyonu
 python labs/capstone-aegis-edge-node/scripts/simulate_aegis.py
 ```
 

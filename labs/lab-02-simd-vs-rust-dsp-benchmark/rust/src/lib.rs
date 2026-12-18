@@ -47,4 +47,26 @@ mod tests {
         fir_q15(&input, &coeffs, &mut out);
         assert_eq!(out, [500, 1000, -2000, 4000]);
     }
+
+    #[test]
+    fn saturation_bounds() {
+        let input = [-32768i16, -32768, -32768];
+        let pos_coeffs = [-32768i16, -32768];
+        let neg_coeffs = [32767i16, 32767];
+        let mut out = [0i16; 2];
+
+        fir_q15(&input, &pos_coeffs, &mut out);
+        assert_eq!(out, [32767, 32767]);
+
+        fir_q15(&input, &neg_coeffs, &mut out);
+        assert_eq!(out, [-32768, -32768]);
+    }
+
+    #[test]
+    fn empty_taps_zeroes_output() {
+        let input = [123i16, 456];
+        let mut out = [99i16, -99];
+        fir_q15(&input, &[], &mut out);
+        assert_eq!(out, [0, 0]);
+    }
 }

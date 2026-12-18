@@ -3,8 +3,7 @@
  * @brief Reference scalar Q15 FIR filter (zero-heap, saturating).
  */
 
-#include <stddef.h>
-#include <stdint.h>
+#include "fir_scalar.h"
 
 static inline int16_t saturate_q15(int64_t acc) {
     /* Round Q30 -> Q15 */

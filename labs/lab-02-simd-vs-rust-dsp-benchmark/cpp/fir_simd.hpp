@@ -29,16 +29,27 @@ inline void fir_q15(std::span<const int16_t> input,
     const std::size_t taps = coeffs.size();
     const std::size_t samples = output.size();
 
-    for (std::size_t n = 0; n < samples; ++n) {
+    if (samples == 0U) {
+        return;
+    }
+    if (taps == 0U) {
+        std::fill(output.begin(), output.end(), static_cast<int16_t>(0));
+        return;
+    }
+    if (input.size() < samples + taps - 1U) {
+        return;
+    }
+
+    for (std::size_t n = 0U; n < samples; ++n) {
         int64_t acc = 0;
-        std::size_t k = 0;
+        std::size_t k = 0U;
 
 #if defined(__ARM_FEATURE_DSP)
         int32_t acc32 = 0;
-        for (; k + 1 < taps; k += 2) {
-            uint32_t x_pair = (static_cast<uint32_t>(static_cast<uint16_t>(input[n + k + 1])) << 16) |
+        for (; k + 1U < taps; k += 2U) {
+            uint32_t x_pair = (static_cast<uint32_t>(static_cast<uint16_t>(input[n + k + 1U])) << 16) |
                                static_cast<uint32_t>(static_cast<uint16_t>(input[n + k]));
-            uint32_t h_pair = (static_cast<uint32_t>(static_cast<uint16_t>(coeffs[k + 1])) << 16) |
+            uint32_t h_pair = (static_cast<uint32_t>(static_cast<uint16_t>(coeffs[k + 1U])) << 16) |
                                static_cast<uint32_t>(static_cast<uint16_t>(coeffs[k]));
             acc32 = __smlad(x_pair, h_pair, acc32);
         }

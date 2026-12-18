@@ -7,6 +7,8 @@
 
 ## 1. 45nm CMOS Enerji Tablosu (Horowitz, 2014)
 
+![Horowitz Energy Wall — 45nm CMOS](../../../assets/images/horowitz-energy-wall.jpg)
+
 Mark Horowitz'in *"Computing's Energy Problem (and what we can do about it)"* makalesinde paylaşılan 45nm CMOS (0.9V) yaklaşık enerji maliyetleri, modern Edge AI mimarisinin neden var olduğunu tek başına açıklar:
 
 | İşlem | Enerji (pJ) | Göreli Maliyet (8-bit Add = 1) |
