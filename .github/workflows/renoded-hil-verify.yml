@@ -1,0 +1,50 @@
+name: Renode HIL & Deterministic Verification
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify-simulations-and-invariants:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Enforce zero dynamic memory allocation in MCU C code (Modules 1-5 & Capstone)
+        run: |
+          if grep -rnE '\b(malloc|calloc|realloc|free)\s*\(' \
+            labs/lab-01-zero-cpu-dma-acquisition/src \
+            labs/lab-02-simd-vs-rust-dsp-benchmark/c \
+            labs/lab-03-zephyr-sensor-fusion-kernel/src \
+            labs/capstone-aegis-edge-node/src; then
+            echo "ERROR: Dynamic memory allocation found in MCU firmware code!"
+            exit 1
+          fi
+          echo "OK: Zero dynamic memory allocation verified."
+
+      - name: Lab 04 — Run deterministic fault-injection fuzz generator
+        run: python labs/lab-04-renode-automated-hil-ci/scripts/generate_fuzz_vectors.py --count 2000 --seed 42
+
+      - name: Lab 05 — Run sub-512KB INT8 SRAM & Flash budget check
+        run: python labs/lab-05-sub-512kb-int8-inference/scripts/quantize_and_budget.py
+
+      - name: Lab 06 — Run zero-copy latency profiler check
+        run: python labs/lab-06-zero-copy-npu-vision-pipeline/scripts/latency_profiler.py --budget-ms 25
+
+      - name: Capstone — Run Aegis-Edge CBF safety shield simulation
+        run: python labs/capstone-aegis-edge-node/scripts/simulate_aegis.py
+
+      - name: Compile-check portable C/C++ lab units
+        run: |
+          gcc -std=c11 -Wall -Wextra -Werror -Wconversion -Wshadow -c labs/lab-01-zero-cpu-dma-acquisition/src/main.c -o /tmp/lab01.o
+          gcc -std=c11 -Wall -Wextra -Werror -Wconversion -Wshadow -c labs/lab-02-simd-vs-rust-dsp-benchmark/c/fir_scalar.c -o /tmp/lab02_c.o
+          gcc -std=c11 -Wall -Wextra -Werror -Wconversion -Wshadow -c labs/capstone-aegis-edge-node/src/safety_shield.c -o /tmp/aegis.o -lm
+          echo "OK: All portable C11 units compiled cleanly with -Werror."

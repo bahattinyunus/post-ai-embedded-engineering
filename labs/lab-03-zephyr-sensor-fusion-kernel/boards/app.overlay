@@ -1,0 +1,9 @@
+/*
+ * Example Device Tree overlay placeholder for real boards (e.g. STM32 Nucleo).
+ * Bind physical SPI/I2C IMU and barometer nodes here without touching main.c.
+ */
+/ {
+    aliases {
+        telemetry-uart = &uart0;
+    };
+};

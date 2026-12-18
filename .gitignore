@@ -1,0 +1,35 @@
+# Build outputs
+build/
+out/
+dist/
+target/
+*.o
+*.obj
+*.a
+*.elf
+*.bin
+*.hex
+*.map
+*.lst
+*.su
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Zephyr / Renode artifacts
+.west/
+zephyr/
+logs/
+report.html
+log.html
+output.xml
+*.log
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

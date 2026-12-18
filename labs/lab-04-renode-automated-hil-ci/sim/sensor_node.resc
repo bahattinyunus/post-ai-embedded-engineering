@@ -1,0 +1,15 @@
+# Renode simulation script for deterministic sensor node HIL
+$name?="aegis_sensor_node"
+$bin?=@build/zephyr/zephyr.elf
+
+mach create $name
+machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl
+
+showAnalyzer sysbus.usart2
+
+macro reset
+"""
+    sysbus LoadELF $bin
+"""
+
+runMacro $reset

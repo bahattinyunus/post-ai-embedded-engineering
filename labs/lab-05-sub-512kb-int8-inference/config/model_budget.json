@@ -1,0 +1,20 @@
+{
+  "model_name": "DS-CNN-Acoustic-KWS",
+  "target_mcu": "Cortex-M55 / M7 @ 400 MHz",
+  "sram_total_kb": 512,
+  "sram_reserved_system_kb": 224,
+  "flash_weight_budget_kb": 512,
+  "latency_budget_ms": 15.0,
+  "effective_macs_per_sec": 200000000,
+  "layers": [
+    {"name": "conv1",  "in_shape": [49, 10, 1],  "out_shape": [25, 5, 32], "kernel": [3, 3], "type": "conv2d"},
+    {"name": "ds1_dw", "in_shape": [25, 5, 32],  "out_shape": [25, 5, 32], "kernel": [3, 3], "type": "dwconv2d"},
+    {"name": "ds1_pw", "in_shape": [25, 5, 32],  "out_shape": [25, 5, 48], "kernel": [1, 1], "type": "conv2d"},
+    {"name": "ds2_dw", "in_shape": [25, 5, 48],  "out_shape": [13, 3, 48], "kernel": [3, 3], "type": "dwconv2d"},
+    {"name": "ds2_pw", "in_shape": [13, 3, 48],  "out_shape": [13, 3, 64], "kernel": [1, 1], "type": "conv2d"},
+    {"name": "ds3_dw", "in_shape": [13, 3, 64],  "out_shape": [13, 3, 64], "kernel": [3, 3], "type": "dwconv2d"},
+    {"name": "ds3_pw", "in_shape": [13, 3, 64],  "out_shape": [13, 3, 64], "kernel": [1, 1], "type": "conv2d"},
+    {"name": "gap",    "in_shape": [13, 3, 64],  "out_shape": [1, 1, 64],  "kernel": [13, 3], "type": "pool"},
+    {"name": "fc_out", "in_shape": [1, 1, 64],   "out_shape": [1, 1, 12],  "kernel": [1, 1], "type": "fc"}
+  ]
+}
